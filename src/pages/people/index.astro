@@ -13,6 +13,9 @@ import {
 const entries = sortEntriesByTitle(
   (await getCollection('people')).filter(includeEntryInEnvironment),
 );
+const opportunities = entries.find((entry) => entry.id === 'join-collaborate');
+const orderedEntries = entries.filter((entry) => entry !== opportunities);
+if (opportunities) orderedEntries.push(opportunities);
 ---
 
 <BaseLayout title="People" description="Meet DRAGGON Lab.">
@@ -24,8 +27,13 @@ const entries = sortEntriesByTitle(
     </p>
     <div class="mt-8 grid gap-4 md:grid-cols-2">
       {
-        entries.map((entry) => (
-          <SimpleCard title={entry.data.title} href={entry.data.href} eyebrow={entry.data.tags[0]}>
+        orderedEntries.map((entry) => (
+          <SimpleCard
+            id={entry === opportunities ? 'people-opportunities' : undefined}
+            title={entry.data.title}
+            href={entry.data.href}
+            eyebrow={entry.data.tags[0]}
+          >
             {shouldShowDraftBadge(entry) && <DraftBadge slot="titleSuffix" />}
             {entry.data.summary}
           </SimpleCard>
@@ -34,3 +42,10 @@ const entries = sortEntriesByTitle(
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .brand-page-intro :global(#people-opportunities) {
+    background: color-mix(in srgb, var(--color-brand-green) 12%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-brand-green) 48%, var(--color-border));
+  }
+</style>
